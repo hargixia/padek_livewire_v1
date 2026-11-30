@@ -18,6 +18,7 @@ return new class extends Migration
 
             $table->string('nama_materi');
             $table->enum('jenis_materi', ['Teks', 'Gambar', 'Video'])->default('Teks');
+            $table->boolean('upload_materi')->default(false);
             $table->string('deskripsi_materi')->nullable();
             $table->text('isi_materi');
 

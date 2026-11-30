@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 class api_support extends Controller
 {
 
-    public function my_encrypt($data)
+    public static function my_encrypt($data)
     {
         $key = env('APP_ENC_KEY');
         $converter = "";
@@ -17,7 +17,7 @@ class api_support extends Controller
         return $converter;
     }
 
-    public function my_decrypt($data)
+    public static function my_decrypt($data)
     {
         $key = env('APP_ENC_KEY');
         $converter = "";
@@ -29,7 +29,7 @@ class api_support extends Controller
         return $converter;
     }
 
-    public function splitter($mode,$data)
+    public static function splitter($mode,$data)
     {
         $pattern = [
             '>>',

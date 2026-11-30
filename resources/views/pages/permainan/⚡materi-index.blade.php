@@ -27,18 +27,20 @@ new #[Title('Daftar Materi - PADEK')] class extends Component
     public string $deskripsi_materi = '';
     public string $isi_materi = '';
 
+    public $allow = false;
+
 
     public function mount($data)
     {
-        $as = new api_support();
-        $dekripsi = $as->my_decrypt($data);
-        $splitter = $as->splitter(1, $dekripsi);
+        $dekripsi = api_support::my_decrypt($data);
+        $splitter = api_support::splitter(1, $dekripsi);
+
 
         $id = $splitter[1] ?? 0;
         $valid_id = $this->cek_permainan($id);
 
         if ($splitter[0] !== 'materi' || $valid_id == false) {
-            return redirect()->to('/permainan')->with('gagal', 'Data permainan tidak valid.bukan materi');
+            return redirect()->to('/permainan')->with('gagal', 'Data permainan tidak valid');
         }else{
             $this->id_permainan = $this->permainan_data->id;
             $this->pembuat = $this->permainan_data->pembuat;
@@ -51,16 +53,23 @@ new #[Title('Daftar Materi - PADEK')] class extends Component
         $result = false;
         if ($permainan) {
             $this->permainan_data = $permainan;
+            if($permainan->pembuat_id == Auth::user()->id || Auth::user()->role_id == 1){
+                $this->allow = true;
+            }
             $result = true;
         }
 
         return $result;
     }
 
+    public function parcel_enc($id)
+    {
+        return api_support::my_encrypt("materi-detail" . ">>" . $id);
+    }
+
     public function buatMateri($tipe){
-        $as = new api_support();
         $parcel = "tambah_materi>>" . $this->id_permainan . ">>" . $tipe . ">>" . $this->nama_materi . ">>" . $this->deskripsi_materi;
-        $enkripsi = $as->my_encrypt($parcel);
+        $enkripsi = api_support::my_encrypt($parcel);
         return redirect()->route('permainan.materi-tambah',['data'=>$enkripsi]);
     }
 
@@ -134,11 +143,13 @@ new #[Title('Daftar Materi - PADEK')] class extends Component
             materi
         </p>
 
-        <button type="button" wire:click="openForm"
+        @if ($allow)
+            <button type="button" wire:click="openForm"
                 class="flex items-center justify-center gap-2 rounded-2xl bg-[#f5b800] px-5 py-3 text-base font-extrabold text-[#3b1f14] shadow-[0_5px_0_#c48f00] transition hover:brightness-105 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#f5b800]/50 active:translate-y-[3px] active:shadow-[0_2px_0_#c48f00]">
-            <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-            Tambah Materi
-        </button>
+                <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                Tambah Materi
+            </button>
+        @endif
     </div>
 
     {{-- Daftar materi (list ke bawah) --}}
@@ -155,7 +166,7 @@ new #[Title('Daftar Materi - PADEK')] class extends Component
                 @endphp
 
                 <li wire:key="materi-{{ $materi->id }}">
-                    <a href="/materi/{{ $materi->id }}" wire:navigate
+                    <a href="/permainan/md/{{ $this->parcel_enc($materi->id) }}" wire:navigate
                        class="group flex items-center gap-4 rounded-3xl border-2 border-[#ecd9b0] bg-white p-3 pr-4 transition hover:-translate-y-0.5 hover:border-[#d4131b]/40 hover:shadow-[0_5px_0_#ecd9b0] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#d4131b]/20 sm:gap-5 sm:p-4 sm:pr-6">
 
                         {{-- Isi --}}

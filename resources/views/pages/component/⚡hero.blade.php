@@ -15,7 +15,7 @@ new class extends Component
     - Desktop : panel kiri setinggi layar.
     Gambar: public/images/hero-padek.jpg
     --}}
-    @props(['fit' => false])
+    @props(['fit' => true ])
 
     <aside class="{{ $fit ? 'flex flex-1 flex-col lg:flex-none' : '' }} relative overflow-hidden bg-gradient-to-b from-[#4db4ea] via-[#9bd8f2] to-[#d6f0fb] lg:sticky lg:top-0 lg:h-dvh">
 

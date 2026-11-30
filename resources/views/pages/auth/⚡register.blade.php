@@ -5,6 +5,8 @@ use Illuminate\Support\Facades\Hash;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
+use App\Http\Controllers\api_support;
+
 new #[Title('Daftar - PADEK')] class extends Component
 {
     public string $nama_lengkap = '';
@@ -16,6 +18,12 @@ new #[Title('Daftar - PADEK')] class extends Component
     public string $password = '';
     public string $password_confirmation = '';
     public bool $showPassword = false;
+
+    public function mount(){
+        if(Auth::check()){
+           return redirect()->to('/');
+        }
+    }
 
     public function save()
     {
@@ -49,7 +57,8 @@ new #[Title('Daftar - PADEK')] class extends Component
             'tanggal_lahir' => $this->tanggal_lahir,
             'sekolah'       => $this->sekolah,
             'kelas'         => $this->kelas,
-            'password'      => Hash::make($this->password),
+            'role_id'       => 3,
+            'password'      => api_support::my_encrypt($this->password),
         ]);
 
         auth()->login($user);

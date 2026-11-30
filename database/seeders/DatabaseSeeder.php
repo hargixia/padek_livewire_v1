@@ -21,8 +21,6 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        $as = new api_support();
-
         $role_name = [
             'admin',
             'pengajar',
@@ -44,7 +42,7 @@ class DatabaseSeeder extends Seeder
 
         User::create([
             'email'         => 'haganeizzy@gmail.com ',
-            'password'      => $as->my_encrypt('12345678'),
+            'password'      => api_support::my_encrypt('12345678'),
 
             'nama_lengkap'  => 'Administrator',
             'jenis_kelamin' => 'L',

@@ -27,6 +27,12 @@
         $ok    = 'border-[#ecd9b0] focus:border-[#d4131b] focus:ring-[#d4131b]/15';
         $bad   = 'border-red-500 focus:ring-red-500/20';
 
+        $ikon = [
+            'Teks'   => 'M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z',
+            'Gambar' => 'M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z',
+            'Video'  => 'M21 12a9 9 0 11-18 0 9 9 0 0118 0zM15.91 11.672a.375.375 0 010 .656l-5.603 3.113a.375.375 0 01-.557-.328V8.887c0-.286.307-.466.557-.327l5.603 3.112z',
+        ];
+
         // warna ikon card bergantian: merah, kuning, hijau
         $tema = [
             ['bg-[#fde8e8]', 'text-[#d4131b]'],
@@ -46,49 +52,77 @@
         </div>
     </div>
 
-    <div class="w-full max-w-md mx-auto mt-10">
-  <!-- Tab Headers -->
-  <div class="flex border-b border-gray-200">
-    <!-- Tab 1 -->
-    <label class="flex-1 text-center py-2.5 cursor-pointer font-medium text-sm text-gray-500 has-[:checked]:border-b-2 has-[:checked]:border-indigo-600 has-[:checked]:text-indigo-600 hover:text-gray-700">
-      <input type="radio" name="tabs" id="tab-btn-1" class="peer sr-only" checked />
-      Profile
-    </label>
+    {{-- Pilih sumber --}}
+    <fieldset>
+        <legend class="{{ $label }}">Sumber {{ $jenis_materi }}</legend>
+        <div class="inline-flex rounded-2xl border-2 border-[#ecd9b0] bg-[#fff8e8] p-1">
+            @foreach (['upload' => 'Unggah file', 'link' => 'Tempel tautan'] as $nilai => $teks)
+                <label class="cursor-pointer">
+                    <input type="radio" wire:model.live="sumber" value="{{ $nilai }}" class="peer sr-only">
+                    <span class="block rounded-xl px-4 py-2 text-sm font-bold text-[#7a5a45] transition peer-checked:bg-[#d4131b] peer-checked:text-white peer-focus-visible:ring-4 peer-focus-visible:ring-[#d4131b]/20">
+                        {{ $teks }}
+                    </span>
+                </label>
+            @endforeach
+        </div>
+    </fieldset>
 
-    <!-- Tab 2 -->
-    <label class="flex-1 text-center py-2.5 cursor-pointer font-medium text-sm text-gray-500 has-[:checked]:border-b-2 has-[:checked]:border-indigo-600 has-[:checked]:text-indigo-600 hover:text-gray-700">
-      <input type="radio" name="tabs" id="tab-btn-2" class="peer sr-only" />
-      Dashboard
-    </label>
 
-    <!-- Tab 3 -->
-    <label class="flex-1 text-center py-2.5 cursor-pointer font-medium text-sm text-gray-500 has-[:checked]:border-b-2 has-[:checked]:border-indigo-600 has-[:checked]:text-indigo-600 hover:text-gray-700">
-      <input type="radio" name="tabs" id="tab-btn-3" class="peer sr-only" />
-      Settings
-    </label>
-  </div>
+    <form wire:submit='save' class="space-y-4 mt-5" novalidate>
 
-  <!-- Tab Panels -->
-  <div class="mt-4 p-4 bg-white rounded-lg shadow">
-    <!-- Panel 1 (Shows when tab-btn-1 is checked) -->
-    <div class="hidden has-[#tab-btn-1:checked]:block">
-      <h2 class="text-lg font-bold text-gray-900">Profile Content</h2>
-      <p class="mt-1 text-sm text-gray-500">Manage your public bio and profile information here.</p>
-    </div>
+        @if ($this->sumber =="upload")
+           {{-- Unggah file --}}
+            <div>
+                <input id="berkas" type="file" wire:model="berkas" class="peer sr-only"
+                        accept="{{ $jenis_materi === 'Video' ? 'video/mp4,video/webm,video/ogg' : 'image/jpeg,image/png,image/gif,image/webp' }}">
+                <label for="berkas"
+                        class="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed {{ $errors->has('berkas') ? 'border-red-500' : 'border-[#ecd9b0]' }} bg-[#fff8e8] px-4 py-8 text-center transition hover:border-[#d4131b]/50 hover:bg-[#fff1d6] peer-focus-visible:ring-4 peer-focus-visible:ring-[#d4131b]/20">
+                    <svg class="size-9 text-[#d4131b]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+                    <span class="text-base font-extrabold">{{ $berkas ? 'Ganti file' : 'Pilih file ' . $jenis_materi }}</span>
+                    <span class="text-xs text-[#7a5a45]">
+                        {{ $jenis_materi === 'Video' ? 'MP4, WEBM, atau OGG. Maksimal 50 MB.' : 'JPG, PNG, GIF, atau WEBP. Maksimal 5 MB.' }}
+                    </span>
+                </label>
 
-    <!-- Panel 2 -->
-    <div class="hidden has-[#tab-btn-2:checked]:block">
-      <h2 class="text-lg font-bold text-gray-900">Dashboard Content</h2>
-      <p class="mt-1 text-sm text-gray-500">View real-time analytics, user metrics, and operational logs.</p>
-    </div>
+                <p wire:loading wire:target="berkas" class="mt-3 text-sm font-bold text-[#d4131b]" role="status">Mengunggah file...</p>
+                @error('berkas') <p class="{{ $err }}" role="alert">{{ $message }}</p> @enderror
 
-    <!-- Panel 3 -->
-    <div class="hidden has-[#tab-btn-3:checked]:block">
-      <h2 class="text-lg font-bold text-gray-900">Settings Content</h2>
-      <p class="mt-1 text-sm text-gray-500">Update security configuration, API keys, and notification rules.</p>
-    </div>
-  </div>
-</div>
+                @if ($berkas && ! $errors->has('berkas'))
+                    <div class="mt-4 rounded-2xl border-2 border-[#ecd9b0] bg-white p-3">
+                        @if ($jenis_materi === 'Gambar')
+                            <img src="{{ $berkas->temporaryUrl() }}" alt="Pratinjau gambar" class="mx-auto max-h-72 rounded-xl object-contain">
+                        @else
+                            <p class="flex items-center gap-2 text-sm font-semibold">
+                                <svg class="size-5 shrink-0 text-[#d4131b]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $ikon['Video'] }}"/></svg>
+                                <span class="truncate">{{ $berkas->getClientOriginalName() }}</span>
+                                <span class="shrink-0 text-[#7a5a45]">({{ number_format($berkas->getSize() / 1048576, 1, ',', '.') }} MB)</span>
+                            </p>
+                        @endif
+                    </div>
+                @endif
+            </div>
+        @else
+            <div>
+                <label for="tautan" class="{{ $label }}">Silahkan Masukan Link :</label>
+                <input id="tautan" type="text" wire:model="tautan" placeholder="https://link-file.com/file1.png"
+                        class="{{ $base }} {{ $errors->has('tautan') ? $bad : $ok }}">
+                @error('tautan') <p class="{{ $err }}" role="alert">{{ $message }}</p> @enderror
+            </div>
+        @endif
+
+        <div class="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
+            <button type="submit" wire:loading.attr="disabled" wire:target="save"
+                    class="flex items-center justify-center gap-2 rounded-2xl bg-[#f5b800] px-5 py-3 text-base font-extrabold text-[#3b1f14] shadow-[0_5px_0_#c48f00] transition hover:brightness-105 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#f5b800]/50 active:translate-y-[3px] active:shadow-[0_2px_0_#c48f00] disabled:cursor-not-allowed disabled:opacity-70">
+                <span wire:loading.remove wire:target="save">Simpan Permainan</span>
+                <span wire:loading wire:target="save">Menyimpan...</span>
+            </button>
+
+            <button type="button" wire:loading.attr="disabled" wire:click="kembali"
+                    class="rounded-2xl border-2 border-[#ecd9b0] bg-white px-5 py-3 text-base font-extrabold text-[#7a5a45] transition hover:bg-[#fff1d6] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#d4131b]/20">
+                    Batalkan
+            </button>
+        </div>
+    </form>
 
 
 </div>

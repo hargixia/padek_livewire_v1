@@ -47,6 +47,7 @@
     </div>
 
     <form wire:submit='save' class="space-y-4" novalidate>
+
         <textarea id="konten" wire:model='isi_materi'></textarea>
 
         <div class="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">

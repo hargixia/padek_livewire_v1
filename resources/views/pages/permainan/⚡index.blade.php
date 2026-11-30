@@ -22,6 +22,16 @@ new #[Title('Daftar Permainan - PADEK')] class extends Component
     public ?int $hapusId = null;
     public string $hapusNama = '';
 
+    public $allow = false;
+
+    public function mount()
+    {
+
+        if(Auth::user()->role_id == 1 or Auth::user()->role_id == 2){
+            $this->allow = true;
+        }
+
+    }
 
     #[Computed]
     public function total(): int
@@ -42,8 +52,7 @@ new #[Title('Daftar Permainan - PADEK')] class extends Component
 
     public function parcel_enc($id)
     {
-        $as = new api_support();
-        return $as->my_encrypt("materi" . ">>" . $id);
+        return api_support::my_encrypt("materi" . ">>" . $id);
     }
 
     public function openForm(): void
@@ -171,18 +180,22 @@ new #[Title('Daftar Permainan - PADEK')] class extends Component
             permainan
         </p>
 
-        <button type="button" wire:click="openForm"
+        @if ($allow)
+            <button type="button" wire:click="openForm"
                 class="flex items-center justify-center gap-2 rounded-2xl bg-[#f5b800] px-5 py-3 text-base font-extrabold text-[#3b1f14] shadow-[0_5px_0_#c48f00] transition hover:brightness-105 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#f5b800]/50 active:translate-y-[3px] active:shadow-[0_2px_0_#c48f00]">
             <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
             Tambah Permainan
         </button>
+        @endif
     </div>
 
     {{-- Daftar permainan --}}
     @if ($this->permainans->isEmpty())
         <div class="flex min-h-[40vh] flex-col items-center justify-center rounded-3xl border-2 border-dashed border-[#ecd9b0] bg-white/60 p-8 text-center">
             <p class="text-lg font-extrabold">Belum ada permainan</p>
-            <p class="mt-1 max-w-xs text-sm text-[#7a5a45]">Yuk, buat permainan pertama untuk memulai petualangan.</p>
+            @if ($allow)
+                <p class="mt-1 max-w-xs text-sm text-[#7a5a45]">Yuk, buat permainan pertama untuk memulai petualangan.</p>
+            @endif
         </div>
     @else
         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -190,7 +203,10 @@ new #[Title('Daftar Permainan - PADEK')] class extends Component
                 @php
                     [$bg, $fg] = $tema[$permainan->id % 3];
                     $pembuat   = $permainan->pembuat?->nama_lengkap ?: ($permainan->pembuat?->email ?? 'Tidak diketahui');
-                    $bolehHapus = $permainan->pembuat_id === auth()->id();
+                    $bolehHapus = false;
+                    if($permainan->pembuat_id == auth()->id() || auth()->user()->role_id == 1){
+                        $bolehHapus = true;
+                    }
                 @endphp
 
                     <article wire:key="permainan-{{ $permainan->id }}"
@@ -214,7 +230,7 @@ new #[Title('Daftar Permainan - PADEK')] class extends Component
                         </p>
 
                         <p class="mt-2 line-clamp-3 text-sm leading-relaxed text-[#7a5a45]">
-                            Jumlah Materi : {{ $this->hitung_jumlah($permainan->id) ?: "Error" }}
+                            Jumlah Materi : {{ $this->hitung_jumlah($permainan->id) ?: 0 }}
                         </p>
 
                         <div class="mt-auto flex items-center justify-between gap-3 border-t-2 border-dashed border-[#ecd9b0] pt-4 text-xs text-[#7a5a45]">

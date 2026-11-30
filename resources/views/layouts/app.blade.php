@@ -164,7 +164,7 @@
     @endauth
 
     {{-- ===== ISI HALAMAN ===== --}}
-    <main class="min-w-0 flex-1 p-4 sm:p-6 lg:p-10">
+    <main class="min-w-0 flex-1 {{ auth()->check() ? 'p-4 sm:p-6 lg:p-10' : '' }}">
         {{ $slot }}
     </main>
 </div>
